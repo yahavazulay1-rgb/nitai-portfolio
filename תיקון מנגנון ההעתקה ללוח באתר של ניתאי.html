@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניתאי | מתכנת משחקים, אתרים וכל דבר שרוצים במחיר הכי זול בארץ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Heebo & Rubik for sharp Hebrew typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                        display: ['Rubik', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#070913',
+                        cardBg: '#0f1326',
+                        neonCyan: '#00f3ff',
+                        neonPurple: '#b829ff',
+                        neonOrange: '#ff9900',
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 243, 255, 0.45), 0 0 30px rgba(0, 243, 255, 0.2)',
+                        'neon-orange': '0 0 15px rgba(255, 153, 0, 0.5), 0 0 30px rgba(255, 153, 0, 0.25)',
+                        'neon-purple': '0 0 15px rgba(184, 41, 255, 0.45), 0 0 30px rgba(184, 41, 255, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070913;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        /* Subtle animated circuit grid background */
+        .circuit-bg {
+            background-image: 
+                radial-gradient(circle at 20% 25%, rgba(0, 243, 255, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(184, 41, 255, 0.09) 0%, transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+        .text-glow-orange {
+            text-shadow: 0 0 12px rgba(255, 153, 0, 0.7), 0 0 28px rgba(255, 153, 0, 0.4);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 24px rgba(0, 243, 255, 0.3);
+        }
+        .glass-card {
+            background: rgba(15, 19, 38, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 243, 255, 0.45);
+            box-shadow: 0 10px 30px -5px rgba(0, 243, 255, 0.2);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="circuit-bg min-h-screen flex flex-col justify-between selection:bg-neonCyan selection:text-darkBg">
+
+    <!-- Background Interactive Canvas for subtle floating code particles -->
+    <canvas id="bgCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-darkBg/85 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonCyan to-neonPurple flex items-center justify-center text-darkBg font-black text-xl shadow-neon-cyan group-hover:scale-105 transition-transform">
+                    &lt;/&gt;
+                </div>
+                <div>
+                    <span class="font-display font-black text-2xl tracking-wide bg-gradient-to-l from-white via-neonCyan to-neonPurple bg-clip-text text-transparent">
+                        ניתאי
+                    </span>
+                    <span class="block text-xs text-gray-400 -mt-1">פיתוח ותכנות</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+                <a href="#services" class="hover:text-neonCyan transition-colors">שירותים</a>
+                <a href="#estimator" class="hover:text-neonCyan transition-colors">מחשבון מחיר</a>
+                <a href="#projects" class="hover:text-neonCyan transition-colors">פרויקטים</a>
+                <a href="#contact" class="hover:text-neonCyan transition-colors">צור קשר</a>
+            </nav>
+
+            <!-- Top Action Buttons -->
+            <div class="flex items-center gap-3">
+                <a href="https://www.tiktok.com/@1e6ww?_r=1&_t=ZS-9C5m4m3mZWB" target="_blank" rel="noopener noreferrer" 
+                   class="flex items-center gap-2 px-4 py-2 rounded-xl bg-neonCyan/10 hover:bg-neonCyan/20 border border-neonCyan/50 text-sm font-bold text-neonCyan shadow-neon-cyan transition-all hover:scale-105">
+                    <i class="fa-brands fa-tiktok text-base"></i>
+                    <span>@1e6ww</span>
+                </a>
+                <a href="#contact" class="px-4 py-2 rounded-xl bg-gradient-to-r from-neonOrange to-amber-500 text-darkBg font-bold text-sm shadow-neon-orange hover:brightness-110 transition-all">
+                    הצעת מחיר
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10">
+
+        <!-- Hero Section -->
+        <section class="pt-14 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6 max-w-6xl mx-auto text-center">
+            <!-- Neon Tech Framed Banner inspired by the poster -->
+            <div class="relative max-w-4xl mx-auto p-8 sm:p-12 rounded-3xl bg-cardBg/80 backdrop-blur-xl border border-neonCyan/30 shadow-[0_0_50px_rgba(0,243,255,0.12)] mb-10">
+                <!-- Tech Corner Accents -->
+                <div class="hidden sm:block absolute top-0 right-0 w-16 h-16 border-t-4 border-r-4 border-neonOrange rounded-tr-3xl"></div>
+                <div class="hidden sm:block absolute bottom-0 left-0 w-16 h-16 border-b-4 border-l-4 border-neonCyan rounded-bl-3xl"></div>
+
+                <!-- Top Badge -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan text-xs sm:text-sm font-semibold mb-6 animate-float">
+                    <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span>
+                    <span>הכל ב-₪50 בלבד • התשלום מתבצע באמצעות PayPal בלבד</span>
+                </div>
+
+                <!-- Main Headline matching user's poster -->
+                <h1 class="font-display font-black text-5xl sm:text-6xl md:text-7xl tracking-tight mb-6 leading-tight">
+                    <span class="block text-neonOrange text-glow-orange mb-2">רוצים מתכנת זול?</span>
+                    <span class="block text-white text-3xl sm:text-5xl md:text-6xl mt-3">
+                        היי, אני <span class="text-neonCyan text-glow-cyan">ניתאי</span> 👋
+                    </span>
+                </h1>
+
+                <!-- Subtitle -->
+                <p class="max-w-2xl mx-auto text-lg sm:text-2xl text-gray-300 font-normal leading-relaxed mb-5">
+                    מתכנת משחקים, אתרים או כל דבר שרוצים
+                    <span class="font-extrabold text-neonCyan block sm:inline mt-1 sm:mt-0"> במחיר הכי זול בארץ — ₪50 בלבד!</span>
+                </p>
+
+                <!-- PayPal Only Hero Pill -->
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#003087]/35 border border-[#0079C1]/60 text-sky-200 text-xs sm:text-sm font-bold mb-8">
+                    <i class="fa-brands fa-paypal text-sky-400 text-base"></i>
+                    <span>שימו לב: התשלום מתבצע באמצעות PayPal בלבד</span>
+                </div>
+
+                <!-- Hero CTA Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto sm:max-w-none">
+                    <a href="#estimator" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-neonOrange to-amber-500 text-darkBg font-black text-lg shadow-neon-orange hover:scale-105 transition-all flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>קבלו הצעת מחיר מיידית</span>
+                    </a>
+                    
+                    <a href="https://www.tiktok.com/@1e6ww?_r=1&_t=ZS-9C5m4m3mZWB" target="_blank" rel="noopener noreferrer" 
+                       class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-darkBg border-2 border-neonCyan text-white font-bold text-lg shadow-neon-cyan hover:bg-neonCyan/15 hover:scale-105 transition-all flex items-center justify-center gap-3">
+                        <i class="fa-brands fa-tiktok text-xl text-neonCyan"></i>
+                        <span>עקבו ודברו איתי בטיקטוק @1e6ww</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tech Stack / Visual Badges -->
+            <div class="mt-10 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-gray-400 text-sm font-medium">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-gamepad text-neonPurple text-lg"></i> פיתוח משחקים 2D/3D</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-globe text-neonCyan text-lg"></i> אתרים ודפי נחיתה</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-robot text-neonOrange text-lg"></i> בוטים ואוטומציות</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-mobile-screen text-emerald-400 text-lg"></i> אפליקציות מותאמות</div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="font-display font-black text-3xl sm:text-5xl text-white mb-4">
+                    מה אני <span class="text-neonCyan text-glow-cyan">מפתח עבורכם?</span>
+                </h2>
+                <p class="text-gray-400 max-w-xl mx-auto text-base sm:text-lg">
+                    מרעיון ראשוני ועד מוצר מוכן ופעיל — אספקה מהירה ומחירים שוברי שוק לכל פרויקט.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Service 1: Games -->
+                <div class="glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -top-10 -left-10 w-32 h-32 bg-neonPurple/20 rounded-full blur-2xl group-hover:bg-neonPurple/35 transition-all"></div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-neonPurple/15 border border-neonPurple/40 flex items-center justify-center text-neonPurple text-2xl mb-6">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-3">פיתוח משחקים לדפדפן, מובייל ותלת-ממד</h3>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+                            בניית משחקי מחשב, מובייל ודפדפן ממכרים בדו-ממד ותלת-ממד (2D/3D). כולל גרפיקה, פיזיקה, שלבים, לוח שיאים וסאונד.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400 border-t border-white/10 pt-4">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonPurple"></i> משחקי ארקייד, אקשן וחשיבה</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonPurple"></i> תוספות ושדרוגים: ₪10–₪20 בלבד</li>
+                        <li class="flex items-center justify-between pt-2 mt-2 border-t border-white/10">
+                            <span class="text-neonOrange font-black text-base">בסיס: ₪50 • תוספות ₪10–₪20</span>
+                            <span class="text-xs text-sky-300 font-bold flex items-center gap-1"><i class="fa-brands fa-paypal text-sky-400"></i> PayPal בלבד</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Service 2: Websites -->
+                <div class="glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden group border-neonCyan/30">
+                    <div class="absolute -top-10 -left-10 w-32 h-32 bg-neonCyan/20 rounded-full blur-2xl group-hover:bg-neonCyan/35 transition-all"></div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-neonCyan/15 border border-neonCyan/40 flex items-center justify-center text-neonCyan text-2xl mb-6">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-3">בניית אתרים ודפי נחיתה מהירים ומעוצבים</h3>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+                            אתרי תדמית, חנויות אונליין ודפי נחיתה מעוצבים ברמה הגבוהה ביותר, מהירים במיוחד ומותאמים 100% לכל מסך ונייד.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400 border-t border-white/10 pt-4">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonCyan"></i> עיצוב מודרני ומושך לקוחות</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonCyan"></i> תוספות ושדרוגים: ₪10–₪20 בלבד</li>
+                        <li class="flex items-center justify-between pt-2 mt-2 border-t border-white/10">
+                            <span class="text-neonOrange font-black text-base">בסיס: ₪50 • תוספות ₪10–₪20</span>
+                            <span class="text-xs text-sky-300 font-bold flex items-center gap-1"><i class="fa-brands fa-paypal text-sky-400"></i> PayPal בלבד</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Service 3: Custom Bots & Tools -->
+                <div class="glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute -top-10 -left-10 w-32 h-32 bg-neonOrange/20 rounded-full blur-2xl group-hover:bg-neonOrange/35 transition-all"></div>
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-neonOrange/15 border border-neonOrange/40 flex items-center justify-center text-neonOrange text-2xl mb-6">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-3">בוטים, אוטומציות וכל רעיון מותאם אישית</h3>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">
+                            יש לכם רעיון מיוחד? אני מפתח בוטים לדיסקורד/טלגרם, אפליקציות, סקריפטים לאוטומציה ומערכות ניהול בהתאמה אישית מלאה.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400 border-t border-white/10 pt-4">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonOrange"></i> בוטים חכמים לדיסקורד וטלגרם</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neonOrange"></i> תוספות ושדרוגים: ₪10–₪20 בלבד</li>
+                        <li class="flex items-center justify-between pt-2 mt-2 border-t border-white/10">
+                            <span class="text-neonOrange font-black text-base">בסיס: ₪50 • תוספות ₪10–₪20</span>
+                            <span class="text-xs text-sky-300 font-bold flex items-center gap-1"><i class="fa-brands fa-paypal text-sky-400"></i> PayPal בלבד</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- PayPal Only Banner under Services -->
+            <div class="mt-8 p-4 rounded-2xl bg-[#003087]/25 border border-[#0079C1]/50 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-center">
+                <i class="fa-brands fa-paypal text-2xl text-sky-400"></i>
+                <span class="text-sm sm:text-base font-bold text-white">פרויקט בסיס ב-₪50 בלבד וכל תוספת בין ₪10 ל-₪20 — <span class="text-sky-300">התשלום מתבצע באמצעות PayPal בלבד</span></span>
+            </div>
+        </section>
+
+        <!-- Why Choose Me & Interactive Price Estimator Section -->
+        <section id="why-me" class="py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="rounded-3xl bg-gradient-to-br from-cardBg via-[#121833] to-cardBg border border-white/10 p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                    <!-- Left 5 Cols: Value Proposition -->
+                    <div class="lg:col-span-5">
+                        <span class="inline-block px-3 py-1 rounded-lg bg-neonOrange/15 text-neonOrange font-bold text-sm mb-4">
+                            היתרון של ניתאי
+                        </span>
+                        <h2 class="font-display font-black text-3xl sm:text-4xl text-white mb-6 leading-snug">
+                            למה לשלם אלפי שקלים כשאפשר לקבל תוצאה מעולה <span class="text-neonOrange text-glow-orange">במחיר הכי זול בארץ?</span>
+                        </h2>
+                        <p class="text-gray-300 text-base leading-relaxed mb-8">
+                            אני מאמין שלכל אחד מגיע להגשים את הרעיון שלו — בין אם זה משחק חלומות, אתר לעסק חדש או בוט מגניב — בלי לקרוע את הכיס. אצלי מקבלים עבודה ישירה, מהירה ושקופה מההתחלה ועד הסוף.
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-darkBg/60 border border-white/5 flex items-start gap-3">
+                                <i class="fa-solid fa-tags text-neonOrange text-xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-white">בסיס ₪50 • כל תוספת בין ₪10 ל-₪20!</h4>
+                                    <p class="text-xs text-gray-400 mt-1">כל פרויקט מתחיל ב-₪50 בלבד, וכל תוספת נעה בין ₪10 ל-₪20 בלבד בלי הפתעות.</p>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-darkBg/60 border border-sky-500/30 flex items-start gap-3">
+                                <i class="fa-brands fa-paypal text-sky-400 text-xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-white">תשלום באמצעות PayPal בלבד</h4>
+                                    <p class="text-xs text-gray-300 mt-1">התשלום מתבצע בצורה מאובטחת ומהירה דרך PayPal בלבד.</p>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-darkBg/60 border border-white/5 flex items-start gap-3">
+                                <i class="fa-brands fa-tiktok text-neonPurple text-xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-white">קשר ישיר ומהיר בטיקטוק</h4>
+                                    <p class="text-xs text-gray-400 mt-1">מדברים ישירות איתי (<span class="text-neonCyan" dir="ltr">@1e6ww</span>) בלי מתווכים ובלי כאבי ראש.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right 7 Cols: Interactive Quick Quote Estimator -->
+                    <div id="estimator" class="lg:col-span-7 bg-darkBg/95 border border-neonCyan/40 rounded-3xl p-6 sm:p-8 shadow-neon-cyan">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                            <h3 class="font-display font-bold text-2xl text-white flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-neonCyan"></i>
+                                <span>מחשבון הצעת מחיר מהירה</span>
+                            </h3>
+                            <span class="text-xs px-3 py-1 rounded-full bg-neonOrange/20 text-neonOrange font-bold">בסיס ₪50 • תוספות ₪10–₪20</span>
+                        </div>
+
+                        <!-- Step 1: Project Type -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-gray-200 mb-2.5">1. בחרו את סוג הפרויקט (₪50 להכל):</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="projectTypeGroup">
+                                <button type="button" onclick="selectProjectType('web', this)" class="type-btn p-3.5 rounded-xl border border-neonCyan bg-neonCyan/15 text-white font-bold text-sm flex items-center justify-between gap-2 transition-all text-right">
+                                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-globe text-lg text-neonCyan"></i> אתר תדמית / דף נחיתה</span>
+                                    <span class="text-xs font-black text-neonOrange">₪50</span>
+                                </button>
+                                <button type="button" onclick="selectProjectType('game', this)" class="type-btn p-3.5 rounded-xl border border-white/10 bg-cardBg text-gray-300 hover:border-white/30 font-bold text-sm flex items-center justify-between gap-2 transition-all text-right">
+                                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-gamepad text-lg text-neonPurple"></i> משחק 2D / 3D</span>
+                                    <span class="text-xs font-black text-neonOrange">₪50</span>
+                                </button>
+                                <button type="button" onclick="selectProjectType('app', this)" class="type-btn p-3.5 rounded-xl border border-white/10 bg-cardBg text-gray-300 hover:border-white/30 font-bold text-sm flex items-center justify-between gap-2 transition-all text-right">
+                                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-lg text-emerald-400"></i> אפליקציה / מערכת</span>
+                                    <span class="text-xs font-black text-neonOrange">₪50</span>
+                                </button>
+                                <button type="button" onclick="selectProjectType('bot', this)" class="type-btn p-3.5 rounded-xl border border-white/10 bg-cardBg text-gray-300 hover:border-white/30 font-bold text-sm flex items-center justify-between gap-2 transition-all text-right">
+                                    <span class="flex items-center gap-2.5"><i class="fa-solid fa-robot text-lg text-neonOrange"></i> בוט / סקריפט</span>
+                                    <span class="text-xs font-black text-neonOrange">₪50</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Add-on Features (Between ₪10 and ₪20 each) -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-gray-200 mb-2.5">2. תוספות ושדרוגים (כל תוספת בין ₪10 ל-₪20):</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label class="flex items-center justify-between p-3 rounded-xl bg-cardBg border border-white/10 cursor-pointer hover:border-neonCyan/50 transition-colors">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" value="15" data-label="עיצוב פרימיום ואנימציות (+₪15)" onchange="calculateQuote()" class="addon-check w-4 h-4 accent-cyan-400 rounded">
+                                        <span class="text-sm text-gray-200">עיצוב פרימיום ואנימציות</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-neonCyan">+₪15</span>
+                                </label>
+                                <label class="flex items-center justify-between p-3 rounded-xl bg-cardBg border border-white/10 cursor-pointer hover:border-neonCyan/50 transition-colors">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" value="20" data-label="מסד נתונים / מערכת משתמשים (+₪20)" onchange="calculateQuote()" class="addon-check w-4 h-4 accent-cyan-400 rounded">
+                                        <span class="text-sm text-gray-200">מסד נתונים / משתמשים</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-neonCyan">+₪20</span>
+                                </label>
+                                <label class="flex items-center justify-between p-3 rounded-xl bg-cardBg border border-white/10 cursor-pointer hover:border-neonCyan/50 transition-colors">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" value="15" data-label="אספקה דחופה תוך 24-48 שעות (+₪15)" onchange="calculateQuote()" class="addon-check w-4 h-4 accent-cyan-400 rounded">
+                                        <span class="text-sm text-gray-200">אספקה אקספרס (24-48ש')</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-neonCyan">+₪15</span>
+                                </label>
+                                <label class="flex items-center justify-between p-3 rounded-xl bg-cardBg border border-white/10 cursor-pointer hover:border-neonCyan/50 transition-colors">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" value="10" data-label="העלאה לאוויר וחיבור מלא (+₪10)" onchange="calculateQuote()" class="addon-check w-4 h-4 accent-cyan-400 rounded">
+                                        <span class="text-sm text-gray-200">העלאה לאוויר וחיבור מלא</span>
+                                    </div>
+                                    <span class="text-xs font-bold text-neonCyan">+₪10</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Price Box -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-l from-neonCyan/10 to-neonPurple/10 border border-white/15 mb-5 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs text-gray-300 block">מחיר משוער (בסיס ₪50 + תוספות ₪10–₪20):</span>
+                                <span id="priceOutput" class="font-display font-black text-3xl sm:text-4xl text-neonOrange text-glow-orange">₪50</span>
+                                <span class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-sky-300 bg-[#003087]/40 border border-[#0079C1]/50 px-2.5 py-1 rounded-lg">
+                                    <i class="fa-brands fa-paypal text-sky-400"></i>
+                                    <span>התשלום מתבצע באמצעות PayPal בלבד</span>
+                                </span>
+                            </div>
+                            <i class="fa-solid fa-fire text-3xl text-neonOrange animate-pulse"></i>
+                        </div>
+
+                        <!-- Action Buttons: Copy Details or Jump to TikTok -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" onclick="copyOrderDetails()" class="py-3.5 px-4 rounded-xl bg-cardBg border border-neonCyan/60 hover:bg-neonCyan/15 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-copy text-neonCyan"></i>
+                                <span id="copyBtnText">העתק פרטי הזמנה</span>
+                            </button>
+
+                            <button type="button" onclick="sendCalculatorToTikTok()"
+                               class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-neonOrange to-amber-500 text-darkBg font-black text-sm shadow-neon-orange hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-tiktok text-base"></i>
+                                <span>שלח הצעה לניתאי בטיקטוק</span>
+                            </button>
+                        </div>
+                        <p id="copyFeedback" class="hidden text-center text-xs text-emerald-400 mt-3 font-medium">
+                            <i class="fa-solid fa-check-circle ml-1"></i> פרטי ההצעה הועתקו! הדביקו אותם בהודעה לניתאי בטיקטוק.
+                        </p>
+                        <div id="calculatorMessageBox" class="hidden mt-3 p-3.5 rounded-xl bg-cardBg border border-neonCyan/40 text-right">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-xs font-bold text-neonCyan">ההודעה המוכנה להעתקה:</span>
+                                <span id="calculatorManualHint" class="hidden text-xs font-bold text-amber-300">סומן להעתקה — לחץ Ctrl+C / העתק</span>
+                            </div>
+                            <textarea id="calculatorMessageText" rows="5" readonly aria-label="פרטי הזמנה להעתקה"
+                                      class="w-full p-2.5 rounded-lg bg-darkBg text-gray-100 text-xs leading-relaxed border border-white/10 focus:outline-none focus:border-neonCyan resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+                    <!-- Custom Confirmation Box with Copied Message & Copy Again -->
+                    <div id="formSuccessBox" class="hidden mt-5 p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-sm">
+                        <div class="flex items-start gap-3 mb-3">
+                            <i class="fa-solid fa-circle-check text-xl text-emerald-400 mt-0.5"></i>
+                            <div>
+                                <p id="formCopyStatusTitle" class="font-bold text-base text-white">הועתק בהצלחה! והטיקטוק נפתח</p>
+                                <p id="formCopyStatusSub" class="mt-0.5 text-xs text-emerald-200">פשוט הדביקו את ההודעה בצ'אט עם ניתאי (<span class="font-bold text-neonCyan" dir="ltr">@1e6ww</span>) ושלחו:</p>
+                            </div>
+                        </div>
+                        <textarea id="copiedMessagePreview" rows="6" readonly aria-label="ההודעה המוכנה לשליחה בטיקטוק"
+                                  class="w-full p-3.5 rounded-xl bg-darkBg/90 border border-white/10 text-gray-200 text-xs font-sans leading-relaxed mb-3 focus:outline-none focus:border-neonCyan resize-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="copyFormattedMessageAgain()" class="px-4 py-2 rounded-xl bg-darkBg border border-neonCyan/60 hover:bg-neonCyan/15 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                                <i class="fa-regular fa-copy text-neonCyan"></i>
+                                <span id="copyAgainBtnText">העתק שוב</span>
+                            </button>
+                            <a href="https://www.tiktok.com/@1e6ww?_r=1&_t=ZS-9C5m4m3mZWB" target="_blank" rel="noopener noreferrer" 
+                               class="px-4 py-2 rounded-xl bg-neonCyan text-darkBg text-xs font-black flex items-center gap-1.5 hover:brightness-110 transition-all">
+                                <i class="fa-brands fa-tiktok"></i>
+                                <span>פתח טיקטוק שוב (@1e6ww)</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/10 bg-darkBg/90 py-8 px-4 sm:px-6 text-center text-gray-400 text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="font-display font-bold text-white text-lg">ניתאי</span>
+                <span>• בסיס ₪50 • תוספות ₪10–₪20</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#003087]/40 border border-[#0079C1]/50 text-sky-300 text-xs font-bold">
+                    <i class="fa-brands fa-paypal text-sky-400"></i>
+                    <span>התשלום באמצעות PayPal בלבד</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://www.tiktok.com/@1e6ww?_r=1&_t=ZS-9C5m4m3mZWB" target="_blank" rel="noopener noreferrer" class="text-neonCyan hover:underline font-bold flex items-center gap-1.5">
+                    <i class="fa-brands fa-tiktok"></i>
+                    <span dir="ltr">@1e6ww</span>
+                </a>
+                <span>© 2026 כל הזכויות שמורות לניתאי</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+        const TIKTOK_URL = 'https://www.tiktok.com/@1e6ww?_r=1&_t=ZS-9C5m4m3mZWB';
+
+        // Selects a target element so the user can manually copy if clipboard APIs are restricted
+        function selectElementForManualCopy(el) {
+            if (!el) return;
+            try {
+                if (typeof el.focus === 'function') {
+                    el.focus({ preventScroll: true });
+                }
+                if (typeof el.select === 'function') {
+                    el.select();
+                    if (typeof el.setSelectionRange === 'function' && el.value) {
+                        el.setSelectionRange(0, el.value.length);
+                    }
+                    return;
+                }
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const selection = window.getSelection();
+                if (selection) {
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                }
+            } catch (err) {
+                // Ignore selection errors in restricted environments
+            }
+        }
+
+        // Reliable clipboard copy helper: navigator.clipboard -> off-screen textarea + execCommand('copy') -> manual selection fallback
+        async function copyTextToClipboard(text, fallbackTargetEl = null) {
+            const safeText = String(text || '');
+            let copied = false;
+
+            // 1. Try modern async Clipboard API first
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(safeText);
+                    copied = true;
+                }
+            } catch (err) {
+                copied = false;
+            }
+
+            // 2. Fallback to a temporary off-screen (non-hidden) textarea + execCommand('copy')
+            if (!copied) {
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = safeText;
+                tempTextArea.setAttribute('readonly', '');
+                tempTextArea.style.position = 'fixed';
+                tempTextArea.style.top = '0';
+                tempTextArea.style.left = '-9999px';
+                tempTextArea.style.width = '200px';
+                tempTextArea.style.height = '100px';
+                tempTextArea.style.opacity = '0.01';
+                tempTextArea.style.pointerEvents = 'none';
+                document.body.appendChild(tempTextArea);
+
+                try {
+                    tempTextArea.focus();
+                    tempTextArea.select();
+                    tempTextArea.setSelectionRange(0, tempTextArea.value.length);
+                    copied = Boolean(document.execCommand && document.execCommand('copy'));
+                } catch (err) {
+                    copied = false;
+                } finally {
+                    if (tempTextArea.parentNode) {
+                        tempTextArea.parentNode.removeChild(tempTextArea);
+                    }
+                }
+            }
+
+            // 3. If both automated methods were blocked, select visible message box for manual copying
+            if (!copied && fallbackTargetEl) {
+                selectElementForManualCopy(fallbackTargetEl);
+            }
+
+            return copied;
+        }
+
+        // State for Price Estimator (Base ₪50, each add-on strictly between ₪10 and ₪20)
+        let currentType = 'web';
+        const basePrices = {
+            web: { price: 50, label: 'אתר תדמית / דף נחיתה' },
+            game: { price: 50, label: 'משחק דו-ממד / תלת-ממד' },
+            app: { price: 50, label: 'אפליקציה / מערכת מותאמת' },
+            bot: { price: 50, label: 'בוט / סקריפט' }
+        };
+
+        function selectProjectType(type, btnElement) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('border-neonCyan', 'bg-neonCyan/15', 'text-white');
+                btn.classList.add('border-white/10', 'bg-cardBg', 'text-gray-300');
+            });
+            btnElement.classList.remove('border-white/10', 'bg-cardBg', 'text-gray-300');
+            btnElement.classList.add('border-neonCyan', 'bg-neonCyan/15', 'text-white');
+            calculateQuote();
+        }
+
+        function getSelectedAddons() {
+            let addonsTotal = 0;
+            const selectedLabels = [];
+            document.querySelectorAll('.addon-check:checked').forEach(chk => {
+                // Clamp each add-on strictly between ₪10 and ₪20
+                const rawVal = Number(chk.value) || 10;
+                const clampedVal = Math.min(20, Math.max(10, rawVal));
+                addonsTotal += clampedVal;
+                selectedLabels.push(chk.dataset.label);
+            });
+            return { addonsTotal, selectedLabels };
+        }
+
+        function calculateQuote() {
+            const base = basePrices[currentType];
+            const { addonsTotal } = getSelectedAddons();
+            const total = base.price + addonsTotal;
+            document.getElementById('priceOutput').textContent = `₪${total}`;
+        }
+
+        function buildOrderSummary() {
+            const base = basePrices[currentType];
+            const { addonsTotal, selectedLabels } = getSelectedAddons();
+            const total = base.price + addonsTotal;
+            const addonsText = selectedLabels.length > 0 ? `${selectedLabels.join(', ')} (סה"כ תוספות: ₪${addonsTotal})` : 'ללא תוספות (₪0)';
+
+            return `היי ניתאי! אשמח להזמין פרויקט:\n• סוג פרויקט: ${base.label} (בסיס ₪50)\n• תוספות (₪10–₪20 לתוספת): ${addonsText}\n• סה"כ מחיר: ₪${total}\n• אמצעי תשלום: PayPal בלבד`;
+        }
+
+        async function copyOrderDetails(silent = false) {
+            const summary = buildOrderSummary();
+            const msgBox = document.getElementById('calculatorMessageBox');
+            const msgText = document.getElementById('calculatorMessageText');
+            const manualHint = document.getElementById('calculatorManualHint');
+            const feedback = document.getElementById('copyFeedback');
+            const btnText = document.getElementById('copyBtnText');
+
+            if (msgBox && msgText) {
+                msgBox.classList.remove('hidden');
+                msgText.value = summary;
+            }
+
+            const copied = await copyTextToClipboard(summary, msgText);
+
+            if (!silent) {
+                feedback.classList.remove('hidden');
+                if (copied) {
+                    if (manualHint) manualHint.classList.add('hidden');
+                    feedback.className = 'text-center text-xs text-emerald-400 mt-3 font-medium';
+                    feedback.innerHTML = '<i class="fa-solid fa-check-circle ml-1"></i> הועתק בהצלחה! הדביקו את ההודעה בצ׳אט עם ניתאי בטיקטוק.';
+                    btnText.textContent = 'הועתק בהצלחה!';
+                } else {
+                    if (manualHint) manualHint.classList.remove('hidden');
+                    feedback.className = 'text-center text-xs text-amber-300 mt-3 font-bold';
+                    feedback.innerHTML = '<i class="fa-solid fa-circle-info ml-1"></i> סומן להעתקה — לחץ Ctrl+C / העתק';
+                    btnText.textContent = 'סומן להעתקה — לחץ Ctrl+C / העתק';
+                }
+                setTimeout(() => {
+                    btnText.textContent = 'העתק פרטי הזמנה';
+                }, 2800);
+            }
+            return copied;
+        }
+
+        async function sendCalculatorToTikTok() {
+            const summary = buildOrderSummary();
+            const msgBox = document.getElementById('calculatorMessageBox');
+            const msgText = document.getElementById('calculatorMessageText');
+            const manualHint = document.getElementById('calculatorManualHint');
+            const feedback = document.getElementById('copyFeedback');
+
+            if (msgBox && msgText) {
+                msgBox.classList.remove('hidden');
+                msgText.value = summary;
+            }
+
+            const copied = await copyTextToClipboard(summary, msgText);
+            feedback.classList.remove('hidden');
+
+            if (copied) {
+                if (manualHint) manualHint.classList.add('hidden');
+                feedback.className = 'text-center text-xs text-emerald-400 mt-3 font-medium';
+                feedback.innerHTML = '<i class="fa-solid fa-check-circle ml-1"></i> הועתק בהצלחה! פותח את הטיקטוק של ניתאי — פשוט הדביקו ושלחו.';
+            } else {
+                if (manualHint) manualHint.classList.remove('hidden');
+                feedback.className = 'text-center text-xs text-amber-300 mt-3 font-bold';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-info ml-1"></i> סומן להעתקה — לחץ Ctrl+C / העתק ואז הדבק בטיקטוק.';
+            }
+
+            window.open(TIKTOK_URL, '_blank', 'noopener,noreferrer');
+        }
+
+        // Contact Form -> Format Message, Copy to Clipboard & Open TikTok
+        let lastFormattedMessage = '';
+
+        async function copyFormattedMessageAgain() {
+            const previewEl = document.getElementById('copiedMessagePreview');
+            const messageToCopy = lastFormattedMessage || (previewEl ? previewEl.value : '');
+            if (!messageToCopy) return;
+
+            const copied = await copyTextToClipboard(messageToCopy, previewEl);
+            const btnText = document.getElementById('copyAgainBtnText');
+            const titleEl = document.getElementById('formCopyStatusTitle');
+
+            if (copied) {
+                if (btnText) btnText.textContent = 'הועתק בהצלחה!';
+                if (titleEl) titleEl.textContent = 'הועתק בהצלחה!';
+            } else {
+                if (btnText) btnText.textContent = 'סומן להעתקה — לחץ Ctrl+C / העתק';
+                if (titleEl) titleEl.textContent = 'סומן להעתקה — לחץ Ctrl+C / העתק';
+            }
+
+            setTimeout(() => {
+                if (btnText) btnText.textContent = 'העתק שוב';
+            }, 2600);
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('clientName').value.trim();
+            const category = document.getElementById('projectCategory').value;
+            const scope = document.getElementById('projectScope').value;
+            const description = document.getElementById('projectDetails').value.trim();
+
+            lastFormattedMessage = `היי ניתאי! אשמח להתחיל פרויקט חדש:\n• שם מלא: ${name}\n• סוג פרויקט: ${category}\n• תוספות ותמחור: ${scope}\n• תיאור הפרויקט: ${description}\n• אמצעי תשלום: PayPal בלבד`;
+
+            const successBox = document.getElementById('formSuccessBox');
+            const previewEl = document.getElementById('copiedMessagePreview');
+            const titleEl = document.getElementById('formCopyStatusTitle');
+            const subEl = document.getElementById('formCopyStatusSub');
+
+            if (previewEl) {
+                previewEl.value = lastFormattedMessage;
+            }
+            if (successBox) {
+                successBox.classList.remove('hidden');
+            }
+
+            const copied = await copyTextToClipboard(lastFormattedMessage, previewEl);
+
+            if (copied) {
+                if (titleEl) titleEl.textContent = 'הועתק בהצלחה! והטיקטוק נפתח';
+                if (subEl) subEl.innerHTML = 'פשוט הדביקו את ההודעה בצ\'אט עם ניתאי (<span class="font-bold text-neonCyan" dir="ltr">@1e6ww</span>) ושלחו:';
+            } else {
+                if (titleEl) titleEl.textContent = 'סומן להעתקה — לחץ Ctrl+C / העתק';
+                if (subEl) subEl.innerHTML = 'העתקו את הטקסט המסומן והדביקו בצ\'אט עם ניתאי (<span class="font-bold text-neonCyan" dir="ltr">@1e6ww</span>):';
+            }
+
+            if (successBox) {
+                setTimeout(() => {
+                    successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+
+            window.open(TIKTOK_URL, '_blank', 'noopener,noreferrer');
+        }
+
+        // Contact Form -> Format Message, Copy to Clipboard & Open TikTok
+        let lastFormattedMessage = '';
+
+        async function copyFormattedMessageAgain() {
+            if (!lastFormattedMessage) return;
+            await copyTextToClipboard(lastFormattedMessage);
+            const btnText = document.getElementById('copyAgainBtnText');
+            btnText.textContent = 'הועתק שוב!';
+            setTimeout(() => {
+                btnText.textContent = 'העתק שוב';
+            }, 2200);
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('clientName').value.trim();
+            const category = document.getElementById('projectCategory').value;
+            const scope = document.getElementById('projectScope').value;
+            const description = document.getElementById('projectDetails').value.trim();
+
+            lastFormattedMessage = `היי ניתאי! אשמח להתחיל פרויקט חדש:\n• שם מלא: ${name}\n• סוג פרויקט: ${category}\n• מחיר ואמצעי תשלום: ${scope}\n• תיאור הפרויקט: ${description}`;
+
+            await copyTextToClipboard(lastFormattedMessage);
+            const btnText = document.getElementById('copyAgainBtnText');
+            btnText.textContent = 'הועתק שוב!';
+            setTimeout(() => {
+                btnText.textContent = 'העתק שוב';
+            }, 2200);
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('clientName').value.trim();
+            const category = document.getElementById('projectCategory').value;
+            const scope = document.getElementById('projectScope').value;
+            const description = document.getElementById('projectDetails').value.trim();
+
+            lastFormattedMessage = `היי ניתאי! אשמח להתחיל פרויקט חדש:\n• שם מלא: ${name}\n• סוג פרויקט: ${category}\n• תוספות ותמחור: ${scope}\n• תיאור הפרויקט: ${description}\n• אמצעי תשלום: PayPal בלבד`;
+
+            await copyTextToClipboard(lastFormattedMessage);
+
+            const successBox = document.getElementById('formSuccessBox');
+            const previewEl = document.getElementById('copiedMessagePreview');
+            previewEl.textContent = lastFormattedMessage;
+            successBox.classList.remove('hidden');
+
+            setTimeout(() => {
+                successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            window.open(TIKTOK_URL, '_blank', 'noopener,noreferrer');
+        }
+
+        // Interactive Background Canvas Particles
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initParticles() {
+            particles = [];
+            const colors = ['rgba(0, 243, 255, 0.5)', 'rgba(184, 41, 255, 0.5)', 'rgba(255, 153, 0, 0.4)'];
+            const count = Math.min(45, Math.floor((canvas.width * canvas.height) / 28000));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    size: Math.random() * 2 + 1,
+                    color: colors[i % colors.length]
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                // Connect nearby nodes
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dx = p.x - p2.x;
+                    const dy = p.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 243, 255, ${0.12 * (1 - dist / 130)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        window.onload = function() {
+            resizeCanvas();
+            initParticles();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
